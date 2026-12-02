@@ -1,0 +1,18 @@
+BLOCK RUSH - PAQUETE WEB
+
+Contenido:
+- index.html: página principal rediseñada.
+- juego.html: juego extraído del APK recibido; se corrigió el doctype HTML mal formado.
+- block-rush-android.apk: APK que el usuario confirmó que instala y funciona en su OPPO Reno7.
+- manifest.webmanifest y sw.js: configuración básica PWA/caché de página y juego.
+
+PUBLICACIÓN EN NETLIFY:
+1. Descomprime este ZIP.
+2. Entra a https://app.netlify.com/drop desde el navegador.
+3. Sube la carpeta blockrush_site (o arrastra los archivos de su interior).
+4. Abre la URL que Netlify te entregue y prueba JUGAR AHORA y DESCARGAR APK.
+
+NOTAS DE VALIDACIÓN:
+- El APK original no se modificó.
+- Se extrajo el HTML que contiene el juego.
+- No se ha podido verificar la ejecución en un navegador real ni publicar en la cuenta Netlify del usuario desde este paquete.

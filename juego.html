@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b18">
+<title>BLOCK RUSH ULTRA 4.2</title>
+<style>
+:root{--accent:#35f4ff;--panel:#111a30;--line:#2b4166}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#24204e,#0b1022 48%,#050711);color:#fff;font-family:system-ui,Arial,sans-serif;display:flex;justify-content:center}
+.app{width:min(100%,480px);padding:14px 14px 28px;display:flex;flex-direction:column;gap:11px}
+header{text-align:center;padding:5px 0}h1{margin:0;font-size:clamp(34px,10vw,46px);font-weight:1000;letter-spacing:3px;background:linear-gradient(90deg,#35f4ff,#fff,#ff3bd4);-webkit-background-clip:text;color:transparent;text-shadow:0 0 20px #38dfff55}.tag{font-size:10px;letter-spacing:4px;color:#aeb9d9;margin-top:5px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px}.pill{background:#111a30;border:1px solid #2b4166;border-radius:30px;padding:8px 11px;font-size:12px;color:#dceaff}.pill b{color:#ffe27a}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#111a30dd;border:1px solid #2b4166;border-radius:13px;padding:8px;text-align:center}.stat small{display:block;color:#93a5c8;font-size:9px;letter-spacing:1px}.stat b{font-size:21px;color:var(--accent);font-variant-numeric:tabular-nums}
+.progressbox{background:#10182b;border:1px solid #293c5c;border-radius:12px;padding:8px 10px}.proghead{display:flex;justify-content:space-between;font-size:11px;color:#b8c7e3;margin-bottom:6px}.track{height:7px;background:#26334d;border-radius:8px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#35f4ff,#ff3bd4);border-radius:8px;transition:width .25s}
+.board-wrap{position:relative;background:linear-gradient(145deg,#111b34,#090e1e);border:1px solid #39527c;border-radius:17px;padding:8px;box-shadow:0 0 25px #16dfff18,inset 0 0 20px #0008}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1;background:#090f20;border-radius:10px;touch-action:manipulation;cursor:crosshair}
+.overlay{position:absolute;inset:8px;border-radius:10px;background:#060a16eF;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;z-index:2}.overlay.hidden{display:none}.overlay h2{font-size:30px;margin:0 0 8px;letter-spacing:2px;color:var(--accent);text-shadow:0 0 18px #2deaff88}.overlay p{color:#c4cce2;line-height:1.45;font-size:13px;max-width:280px}
+button{border:0;border-radius:12px;padding:12px 16px;font-size:13px;font-weight:900;letter-spacing:.5px;color:#06101c;background:linear-gradient(100deg,#35f4ff,#a1fbff);box-shadow:0 0 16px #2deaff44;cursor:pointer}button:disabled{opacity:.35;filter:grayscale(1)}
+.pieces{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.piece{min-height:78px;background:#15223b;color:#fff;border:1px solid #38517b;box-shadow:none;display:flex;align-items:center;justify-content:center;padding:7px;overflow:hidden}.piece.selected{outline:2px solid white;box-shadow:0 0 16px #35f4ff66}.piece-preview{display:grid;gap:3px;align-content:center;justify-content:center;grid-auto-rows:14px;grid-auto-columns:14px;flex:none}.piece .mini{width:13px;height:13px;border-radius:3px;display:block;box-shadow:0 0 6px currentColor;pointer-events:none}.piece-preview{pointer-events:none}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.actions button{padding:11px 3px;font-size:11px;background:#182541;color:#dceaff;border:1px solid #39527c;box-shadow:none}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tools button{padding:10px 3px;font-size:11px}.tools button:first-child{background:linear-gradient(110deg,#ffb347,#ff5c5c);color:#241008}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:8px}.panelbtn{background:#171e3c;color:#e7eaff;border:1px solid #4c4d86;box-shadow:none;padding:11px 4px;font-size:11px}
+.hint{text-align:center;color:#9caaca;font-size:11px;line-height:1.4;min-height:30px}.hint-alert{color:#ffd36b;font-weight:800}
+.modal{position:fixed;inset:0;background:#030611dd;z-index:10;display:flex;align-items:center;justify-content:center;padding:18px}.modal.hidden{display:none}.sheet{width:min(100%,420px);max-height:85vh;overflow:auto;background:linear-gradient(145deg,#172443,#0a1022);border:1px solid #48618a;border-radius:20px;padding:18px;box-shadow:0 0 35px #23dfff22}.sheet h2{margin:0 0 12px;color:#35f4ff}.close{float:right;background:#293856;color:#fff;padding:7px 11px;box-shadow:none}.shopitem,.mission{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;margin:8px 0;background:#0d1730;border:1px solid #2c4165;border-radius:12px;font-size:12px}.shopitem button{padding:8px 10px;font-size:10px}.mission small{display:block;color:#9eafcf;margin-top:3px}
+body[data-theme="wood"]{background:radial-gradient(circle at 50% 0,#75502f,#382516 48%,#1d120c)}
+body[data-theme="wood"] .board-wrap{background:linear-gradient(145deg,#68472b,#29190f);border-color:#bd8a54}
+body[data-theme="wood"] .stat,body[data-theme="wood"] .progressbox,body[data-theme="wood"] .pill,body[data-theme="wood"] .piece{background:#382719;border-color:#a47749}
+body[data-theme="color"]{background:radial-gradient(circle at 50% 0,#50327a,#172d56 48%,#101426)}
+body[data-theme="color"] .board-wrap{background:linear-gradient(145deg,#34245c,#111d3e);border-color:#8e70dc}
+body[data-theme="color"] .stat,body[data-theme="color"] .progressbox,body[data-theme="color"] .pill,body[data-theme="color"] .piece{background:#241d48;border-color:#765bd0}
+@keyframes pop{50%{transform:scale(1.025);filter:brightness(1.7)}}.pop{animation:pop .35s}
+</style>
+</head>
+<body><main class="app">
+<header><h1>BLOCK RUSH</h1><div class="tag">ULTRA EDITION · PUZZLE ARCADE</div></header>
+<div class="topbar"><div class="pill">🪙 <b id="coins">0</b></div><div class="pill">⭐ NIVEL <b id="level">1</b></div><div class="pill">🏆 RÉCORD <b id="bestTop">0</b></div></div>
+<section class="stats"><div class="stat"><small>PUNTOS</small><b id="score">0</b></div><div class="stat"><small>RÉCORD</small><b id="best">0</b></div><div class="stat"><small>COMBO</small><b id="combo">x0</b></div></section>
+<div class="progressbox"><div class="proghead"><span>PROGRESO DEL NIVEL</span><span id="levelText">0 / 500</span></div><div class="track"><div class="fill" id="levelFill"></div></div></div>
+<div class="board-wrap"><canvas id="board" width="600" height="600"></canvas><div class="overlay" id="overlay"><h2>BLOCK RUSH</h2><p>Coloca piezas, completa filas y columnas, consigue monedas y activa poderes. ¡Supera tu récord!</p><button id="start">▶ JUGAR</button></div></div>
+<div class="pieces" id="pieces"></div>
+<div class="tools"><button id="bomb">💣 <span id="bombLabel">BOMBA</span> <span id="bombCount">1</span></button><button id="shuffle">🔀 CAMBIAR <span id="shuffleCount">1</span></button><button id="sound">🔊 SONIDO SÍ</button></div>
+<div class="actions"><button id="rotate">↻ GIRAR</button><button id="restart">⟲ REINICIAR</button><button id="daily">🎯 RETO DIARIO</button></div>
+<div class="panels"><button class="panelbtn" id="shopOpen">🛍️ TIENDA</button><button class="panelbtn" id="missionsOpen">🏅 MISIONES</button></div>
+<div class="hint">Selecciona una pieza y toca una zona libre del tablero.<br>Completa filas o columnas para ganar puntos y monedas.</div>
+</main>
+<div class="modal hidden" id="modal"><div class="sheet"><button class="close" id="close">CERRAR ✕</button><div id="modalContent"></div></div></div>
+<script>
+const $=id=>document.getElementById(id),cvs=$('board'),ctx=cvs.getContext('2d'),N=10,S=60;
+const shapes=[[[0,0]],[[0,0],[1,0]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2],[1,2]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[1,0],[2,0],[2,1],[2,2]]];
+const themes={neon:{name:'Neón',bg:'#080f20',cell:'#101b32',line:'#233653',blocks:['#35f4ff','#ff3bd4','#9a72ff','#63ffb2','#ffbd4a'],price:0},wood:{name:'Madera',bg:'#392718',cell:'#624329',line:'#91623d',blocks:['#c98b52','#e6b878','#8b5a35','#d7a06a','#a96e43'],price:0},color:{name:'Colorido',bg:'#171333',cell:'#2b2454',line:'#514486',blocks:['#ff5c8a','#ffd84d','#4ce0ff','#9b7bff','#5cff9a'],price:0},ice:{name:'Hielo',bg:'#102b40',cell:'#1d4561',line:'#4c91b7',blocks:['#a8f1ff','#e4ffff','#66cfff','#7da8ff','#d0d9ff'],price:120},sunset:{name:'Atardecer',bg:'#381a38',cell:'#542849',line:'#9b4b70',blocks:['#ff8066','#ffbd59','#ff5ca8','#b66bff','#ffd9a0'],price:160},forest:{name:'Bosque',bg:'#10291f',cell:'#1d4933',line:'#4d8059',blocks:['#7ce08a','#c4df72','#e5b95c','#49c7a0','#a5d6a7'],price:180}};
+let data={};
+try{data=JSON.parse(localStorage.getItem('brUltra')||'{}')||{}}catch(e){data={}}
+
+let coins=Number(data.coins)||0,best=Number(data.best)||0,owned=Array.isArray(data.owned)?data.owned:['neon','wood','color'],theme=themesSafe(data.theme),soundOn=data.sound!==false;
+function themesSafe(t){return ['neon','wood','color','ice','sunset','forest'].includes(t)?t:'neon'}
+let grid=[],score=0,combo=0,bombs=1,shuffles=1,level=1,selected=-1,pieces=[],over=true,linesCleared=0,sessionLines=0,particles=[],bombMode=false;
+let audioCtx;
+function save(){
+ data={...data,coins,best,owned,theme,sound:soundOn};
+ try{localStorage.setItem('brUltra',JSON.stringify(data))}catch(e){}
+}
+function beep(f=500,d=.08,type='sine'){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.04,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+function setTheme(t){theme=t;document.body.dataset.theme=t;let a=themes[t].blocks[0];document.documentElement.style.setProperty('--accent',a);save();draw()}
+function fresh(){grid=Array.from({length:N},()=>Array(N).fill(null));score=0;combo=0;bombs=1;shuffles=1;level=1;linesCleared=0;sessionLines=0;selected=-1;bombMode=false;over=false;particles=[];particleFrame=false;$('bomb').classList.remove('selected');$('bombLabel').textContent='BOMBA';newPieces();$('overlay').classList.add('hidden');ui();draw()}
+function newPieces(){pieces=Array.from({length:3},()=>({shape:shapes[Math.floor(Math.random()*shapes.length)].map(v=>[...v]),color:themes[theme].blocks[Math.floor(Math.random()*themes[theme].blocks.length)]}));renderPieces()}
+function selectPiece(i){
+ if(over||bombMode||!Number.isInteger(i)||!pieces[i])return;
+ selected=i;
+ renderPieces();
+ beep(420,.04);
+}
+function renderPieces(){
+ const holder=$('pieces');
+ holder.innerHTML='';
+ pieces.forEach((p,i)=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.className='piece'+(selected===i?' selected':'');
+  b.dataset.pieceIndex=String(i);
+  b.disabled=!p;
+  if(!p){b.textContent='✓';}
+  else{
+   const maxX=Math.max(...p.shape.map(v=>v[0]));
+   const maxY=Math.max(...p.shape.map(v=>v[1]));
+   const preview=document.createElement('span');
+   preview.className='piece-preview';
+   preview.style.gridTemplateColumns=`repeat(${maxX+1},14px)`;
+   preview.style.gridTemplateRows=`repeat(${maxY+1},14px)`;
+   p.shape.forEach(([x,y])=>{
+    const m=document.createElement('i');
+    m.className='mini';
+    m.style.background=p.color;
+    m.style.color=p.color;
+    m.style.gridColumn=String(x+1);
+    m.style.gridRow=String(y+1);
+    preview.appendChild(m);
+   });
+   b.appendChild(preview);
+   // Listener attached directly to the button: reliable even when tapping its child on Android.
+   b.addEventListener('click',()=>selectPiece(i));
+  }
+  holder.appendChild(b);
+ });
+}
+function ui(){ $('score').textContent=score;$('best').textContent=best;$('bestTop').textContent=best;$('coins').textContent=coins;$('combo').textContent='x'+combo;$('level').textContent=level;$('levelText').textContent=(score%500)+' / 500';$('levelFill').style.width=(score%500)/5+'%';$('bombCount').textContent=bombs;$('shuffleCount').textContent=shuffles;$('bomb').disabled=over||bombs<=0;$('shuffle').disabled=over||shuffles<=0}
+function draw(){let t=themes[theme];ctx.clearRect(0,0,600,600);ctx.fillStyle=t.bg;ctx.fillRect(0,0,600,600);for(let y=0;y<N;y++)for(let x=0;x<N;x++){let px=x*S,py=y*S;ctx.fillStyle=t.cell;ctx.fillRect(px+2,py+2,S-4,S-4);ctx.strokeStyle=t.line;ctx.strokeRect(px+2,py+2,S-4,S-4);if(grid[y][x])block(x,y,grid[y][x])}}
+function block(x,y,c){
+ // Dibujo compatible con navegadores Android: no depender de CanvasRenderingContext2D.roundRect.
+ const px=x*S+5,py=y*S+5,w=S-10,h=S-10,r=8;
+ ctx.save();ctx.shadowColor=c;ctx.shadowBlur=10;ctx.fillStyle=c;ctx.beginPath();
+ ctx.moveTo(px+r,py);ctx.lineTo(px+w-r,py);ctx.quadraticCurveTo(px+w,py,px+w,py+r);
+ ctx.lineTo(px+w,py+h-r);ctx.quadraticCurveTo(px+w,py+h,px+w-r,py+h);
+ ctx.lineTo(px+r,py+h);ctx.quadraticCurveTo(px,py+h,px,py+h-r);
+ ctx.lineTo(px,py+r);ctx.quadraticCurveTo(px,py,px+r,py);ctx.closePath();ctx.fill();
+ ctx.shadowBlur=0;ctx.fillStyle='#ffffff55';ctx.fillRect(px+7,py+6,S-24,4);ctx.restore();
+}
+function fits(sh,x,y){return sh.every(([a,b])=>x+a>=0&&x+a<N&&y+b>=0&&y+b<N&&!grid[y+b][x+a])}
+function burst(x,y,color){for(let i=0;i<9;i++){let a=Math.random()*Math.PI*2,v=1+Math.random()*3;particles.push({x:x*S+30,y:y*S+30,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:20,color})}}
+let particleFrame=false;
+function animate(){
+ if(!particles.length){particleFrame=false;draw();return}
+ draw();
+ particles=particles.filter(q=>q.life>0);
+ particles.forEach(q=>{
+  q.x+=q.vx;q.y+=q.vy;q.vy+=.07;q.life--;
+  ctx.globalAlpha=q.life/20;ctx.fillStyle=q.color;
+  ctx.beginPath();ctx.arc(q.x,q.y,3,0,Math.PI*2);ctx.fill();
+ });
+ ctx.globalAlpha=1;
+ if(particles.length)requestAnimationFrame(animate);
+ else{particleFrame=false;draw()}
+}
+function runParticles(){if(particleFrame)return;particleFrame=true;requestAnimationFrame(animate)}
+function place(x,y){
+ if(over || selected<0 || !pieces[selected]) return false;
+ const pieceIndex=selected;
+ const p=pieces[pieceIndex];
+ if(!Array.isArray(p.shape)||!p.shape.length)return false;
+ const shape=p.shape.map(([a,b])=>[a,b]);
+ const color=p.color;
+ // Validate the complete shape before changing the board.
+ if(!fits(shape,x,y)){
+  beep(130,.07,'square');
+  showHint('Esa pieza no cabe ahí. Prueba otra casilla.');
+  return false;
+ }
+ shape.forEach(([a,b])=>{
+  grid[y+b][x+a]=color;
+ });
+ score+=shape.length*5;
+ beep(560,.06,'triangle');
+
+ const fullRows=[];
+ const fullCols=[];
+ for(let j=0;j<N;j++){
+  if(grid[j].every(Boolean)) fullRows.push(j);
+  if(grid.every(row=>!!row[j])) fullCols.push(j);
+ }
+ const cleared=fullRows.length+fullCols.length;
+ if(cleared){
+  // Build a set of cells to clear once, avoiding row/column overlap bugs.
+  const toClear=new Set();
+  fullRows.forEach(row=>{for(let x=0;x<N;x++)toClear.add(row+','+x)});
+  fullCols.forEach(col=>{for(let y=0;y<N;y++)toClear.add(y+','+col)});
+  toClear.forEach(key=>{
+   const [yy,xx]=key.split(',').map(Number);
+   if(grid[yy][xx]) burst(xx,yy,grid[yy][xx]);
+   grid[yy][xx]=null;
+  });
+  combo++;
+  sessionLines+=cleared;
+  linesCleared+=cleared;
+  data.totalLines=(Number(data.totalLines)||0)+cleared;
+  score+=cleared*cleared*60+combo*15;
+  coins+=cleared*5+combo*2;
+  bombs=Math.min(5,bombs+Math.floor(cleared/2));
+  if(score>=level*500) level=Math.floor(score/500)+1;
+  beep(850,.16,'sawtooth');
+  cvs.classList.remove('pop');
+  void cvs.offsetWidth;
+  cvs.classList.add('pop');
+  runParticles();
+ }else{
+  combo=0;
+ }
+ // Consumir únicamente la pieza que se acaba de colocar; no tocar las demás.
+ pieces[pieceIndex]=null;
+ selected=-1;
+ if(pieces.every(v=>!v)) newPieces();
+ renderPieces();
+ if(score>best) best=score;
+ save();
+ ui();
+ // Redibujar inmediatamente después de confirmar el estado del tablero.
+ draw();
+ if(!hasMove()) end();
+ return true;
+}
+function showHint(message){
+ const hint=document.querySelector('.hint');
+ if(!hint)return;
+ hint.textContent=message;
+ hint.classList.add('hint-alert');
+ clearTimeout(showHint.timer);
+ showHint.timer=setTimeout(()=>{
+  hint.innerHTML='Selecciona una pieza y toca una zona libre del tablero.<br>Completa filas o columnas para ganar puntos y monedas.';
+  hint.classList.remove('hint-alert');
+ },1800);
+}
+function canFitInAnyRotation(shape){
+ let test=shape.map(([x,y])=>[x,y]);
+ for(let turn=0;turn<4;turn++){
+  if(Array.from({length:N},(_,y)=>Array.from({length:N},(_,x)=>fits(test,x,y)).some(Boolean)).some(Boolean))return true;
+  test=test.map(([x,y])=>[-y,x]);
+  let minX=Math.min(...test.map(v=>v[0])),minY=Math.min(...test.map(v=>v[1]));
+  test=test.map(([x,y])=>[x-minX,y-minY]);
+ }
+ return false;
+}
+function hasMove(){return pieces.some(p=>p&&canFitInAnyRotation(p.shape))}
+function localDay(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function end(){
+ if(over)return;
+ over=true;bombMode=false;$('bomb').classList.remove('selected');$('bombLabel').textContent='BOMBA';
+ let earned=Math.floor(score/30);coins+=earned;
+ let dailyBonus=0;
+ if(score>=300&&data.dailyClaimed!==localDay()){dailyBonus=50;coins+=dailyBonus;data.dailyClaimed=localDay()}
+ save();$('overlay').classList.remove('hidden');
+ $('overlay').querySelector('h2').textContent='¡BUENA PARTIDA!';
+ $('overlay').querySelector('p').textContent='Puntuación: '+score+' · Récord: '+best+' · Monedas: +'+earned+(dailyBonus?' · Reto diario: +50':'')+'. ¡Vuelve a intentarlo!';
+ $('start').textContent='JUGAR OTRA VEZ';ui();
+}
+function rotate(){if(selected<0||!pieces[selected])return;let p=pieces[selected];p.shape=p.shape.map(([x,y])=>[-y,x]);let minX=Math.min(...p.shape.map(v=>v[0])),minY=Math.min(...p.shape.map(v=>v[1]));p.shape=p.shape.map(([x,y])=>[x-minX,y-minY]);renderPieces();beep(400,.05)}
+function bomb(){
+ if(over||bombs<=0)return;
+ bombMode=!bombMode;
+ $('bombLabel').textContent=bombMode?'TOCA EL TABLERO':'BOMBA';
+ $('bomb').classList.toggle('selected',bombMode);
+ if(bombMode){selected=-1;renderPieces();beep(300,.08)}
+}
+function useBomb(cx,cy){
+ if(!bombMode||over||bombs<=0)return false;
+ let removed=0;
+ for(let y=Math.max(0,cy-1);y<=Math.min(N-1,cy+1);y++){
+  for(let x=Math.max(0,cx-1);x<=Math.min(N-1,cx+1);x++){
+   if(grid[y][x]){burst(x,y,'#ffb347');grid[y][x]=null;removed++}
+  }
+ }
+ bombs--;bombMode=false;$('bombLabel').textContent='BOMBA';$('bomb').classList.remove('selected');
+ score+=removed*20;coins+=removed;combo=0;beep(180,.2,'sawtooth');
+ if(score>best)best=score;save();ui();draw();requestAnimationFrame(animate);
+ if(!hasMove())end();
+ return true;
+}
+function shuffle(){if(over||shuffles<=0)return;shuffles--;newPieces();selected=-1;ui();beep(700,.08)}
+function modal(content){$('modalContent').innerHTML=content;$('modal').classList.remove('hidden')}
+function shop(){let s='<h2>🛍️ TIENDA DE TEMAS</h2><p style="color:#aebbd9;font-size:12px">Usa tus monedas para desbloquear apariencias. Neón, madera y colorido son gratis.</p>';Object.entries(themes).forEach(([id,t])=>{let has=owned.includes(id);s+=`<div class="shopitem"><span>${t.name} ${id===theme?'✓ ACTIVO':''}<br><small style="color:#9eafcf">${has?'Desbloqueado':'Precio: '+t.price+' monedas'}</small></span><button data-buy="${id}" ${!has&&coins<t.price?'disabled':''}>${has?'USAR':'COMPRAR'}</button></div>`});modal(s);document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let id=b.dataset.buy,t=themes[id];if(!owned.includes(id)){if(coins<t.price)return;coins-=t.price;owned.push(id)}setTheme(id);save();shop();ui()})}
+function missions(){
+ let total=data.totalLines||0,claims=data.missionClaims||[];
+ let tasks=[
+  {id:'lines',title:'Completa 5 líneas',progress:Math.min(total,5)+' / 5',ready:total>=5,reward:40},
+  {id:'score',title:'Alcanza 500 puntos en una partida',progress:Math.min(best,500)+' / 500',ready:best>=500,reward:60},
+  {id:'play',title:'Juega una partida',progress:data.played?'Completada':'Pendiente',ready:!!data.played,reward:20}
+ ];
+ let s='<h2>🏅 MISIONES</h2><p style="color:#aebbd9;font-size:12px">Completa objetivos y reclama cada premio una sola vez.</p>';
+ tasks.forEach(t=>{
+  let claimed=claims.includes(t.id);
+  s+=`<div class="mission"><span>${t.title}<small>Progreso: ${t.progress}</small></span><button data-mission="${t.id}" ${!t.ready||claimed?'disabled':''}>${claimed?'RECLAMADA':t.ready?'COBRAR '+t.reward+' 🪙':'EN CURSO'}</button></div>`;
+ });
+ modal(s);
+ document.querySelectorAll('[data-mission]').forEach(b=>b.onclick=()=>{
+  let t=tasks.find(x=>x.id===b.dataset.mission),c=data.missionClaims||[];
+  if(!t||!t.ready||c.includes(t.id))return;
+  coins+=t.reward;data.missionClaims=[...c,t.id];save();ui();missions();beep(900,.12,'triangle');
+ });
+}
+function daily(){
+ let claimed=data.dailyClaimed===localDay();
+ modal(`<h2>🎯 RETO DIARIO</h2><p style="color:#dceaff">Consigue 300 puntos en una partida para superar el reto de hoy.</p><p style="color:#9eafcf">Recompensa: 50 monedas</p><p>${claimed?'✓ Ya reclamaste la recompensa de hoy.': 'La recompensa se entrega automáticamente al terminar una partida con 300 puntos o más.'}</p>`);
+}
+// Un solo evento click para el tablero: Chrome Android lo genera tras el toque.
+// Evita que un mismo toque se procese por pointerdown y después por click.
+cvs.addEventListener('click',e=>{
+ if(over)return;
+ const r=cvs.getBoundingClientRect();
+ if(!r.width||!r.height)return;
+ const px=(e.clientX-r.left)*(cvs.width/r.width);
+ const py=(e.clientY-r.top)*(cvs.height/r.height);
+ if(px<0||py<0||px>=cvs.width||py>=cvs.height)return;
+ const x=Math.floor(px/S),y=Math.floor(py/S);
+ if(useBomb(x,y))return;
+ place(x,y);
+});
+$('start').onclick=()=>{fresh();data.played=true;save()};$('restart').onclick=()=>{fresh();data.played=true;save()};$('rotate').onclick=rotate;$('bomb').onclick=bomb;$('shuffle').onclick=shuffle;
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 SONIDO SÍ':'🔇 SONIDO NO';save();if(soundOn)beep(700,.07)};
+$('shopOpen').onclick=shop;$('missionsOpen').onclick=missions;$('daily').onclick=daily;$('close').onclick=()=>$('modal').classList.add('hidden');$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')};
+grid=Array.from({length:N},()=>Array(N).fill(null));setTheme(theme);$('bombLabel').textContent='BOMBA';$('sound').textContent=soundOn?'🔊 SONIDO SÍ':'🔇 SONIDO NO';draw();newPieces();ui();
+</script></body></html>
